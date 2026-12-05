@@ -20,7 +20,7 @@ before they reach the output plugin.
 | >= 1.0.0                   | >= v0.14.0 | >= 2.7  |
 | < 1.0.0                    | v0.12.x    | -       |
 
-The 1.x series is tested against Fluentd v1 on Ruby 3.1 - 3.4.
+The 1.x series is tested against Fluentd v1 on Ruby 2.7 and 3.1 - 4.0.
 
 ## Installation
 
