@@ -108,6 +108,9 @@ that appears later in the record wins.
 ```bash
 bundle install
 bundle exec rake spec
+
+# with a local coverage report (coverage/index.html)
+COVERAGE=1 bundle exec rake spec
 ```
 
 Bug reports and pull requests are welcome on

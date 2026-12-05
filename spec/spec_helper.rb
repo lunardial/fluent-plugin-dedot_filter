@@ -1,6 +1,16 @@
 # Loaded for every spec via `--require spec_helper` in .rspec.
 # Keep this file lightweight; plugin-specific setup lives in spec/helper.rb.
 
+# Local coverage report (no external service): COVERAGE=1 bundle exec rake spec
+# The HTML report is written to coverage/index.html.
+if ENV["COVERAGE"]
+  require "simplecov"
+  SimpleCov.start do
+    add_filter "/spec/"
+    enable_coverage :branch
+  end
+end
+
 RSpec.configure do |config|
   config.expect_with :rspec do |expectations|
     expectations.include_chain_clauses_in_custom_matcher_descriptions = true
