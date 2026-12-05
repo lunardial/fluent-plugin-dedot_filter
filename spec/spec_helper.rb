@@ -6,7 +6,9 @@
 if ENV["COVERAGE"]
   require "simplecov"
   SimpleCov.start do
-    add_filter "/spec/"
+    # SimpleCov 1.x renamed add_filter to skip; older releases (still
+    # resolved on Ruby < 3.3) only have add_filter.
+    respond_to?(:skip) ? skip("/spec/") : add_filter("/spec/")
     enable_coverage :branch
   end
 end
