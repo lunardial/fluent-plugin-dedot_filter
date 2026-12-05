@@ -1,0 +1,47 @@
+name: Release
+
+# Publishes the gem to RubyGems.org via Trusted Publishing (OIDC) when a
+# version tag such as v1.2.3 is pushed. No RubyGems API key is stored here.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  release:
+    name: Push gem to RubyGems.org
+    runs-on: ubuntu-latest
+    # Must match the environment configured for the trusted publisher on
+    # RubyGems.org.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # required to request the OIDC token for RubyGems.org
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check that the tag matches VERSION
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          expected="v$(cat VERSION)"
+          if [ "$TAG" != "$expected" ]; then
+            echo "::error::Tag $TAG does not match VERSION ($expected)"
+            exit 1
+          fi
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: ruby
+          bundler-cache: true
+
+      - name: Run specs
+        run: bundle exec rake spec
+
+      # The tag already exists, so `rake release` only builds and pushes the gem.
+      - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
