@@ -101,14 +101,49 @@ class TestDedotFilter
       end
 
       it "routes records that fail to process to the error stream" do
-        # Integer keys cannot be de-dotted (no #gsub), which raises inside the filter.
         driver = create_driver
+        allow(driver.instance).to receive(:de_dot).and_wrap_original do |original, record|
+          raise "boom" if record.key?("boom")
+          original.call(record)
+        end
         driver.run(default_tag: 'test') do
-          driver.feed({1 => "value"})
+          driver.feed({"boom" => "value"})
           driver.feed({"a.b" => "ok"})
         end
         expect(driver.filtered_records).to eq [{"a_b" => "ok"}]
         expect(driver.error_events.size).to eq 1
+      end
+
+      it "de-dots symbol keys and keeps them as symbols" do
+        records = filter_records(%[], [{:"a.b" => 1, :c => 2}])
+        expect(records).to eq [{:a_b => 1, :c => 2}]
+      end
+
+      it "keeps non-string keys instead of dropping the record" do
+        driver = create_driver
+        driver.run(default_tag: 'test') do
+          driver.feed({1 => "int", nil => "nil", "a.b" => 2})
+        end
+        expect(driver.filtered_records).to eq [{1 => "int", nil => "nil", "a_b" => 2}]
+        expect(driver.error_events).to be_empty
+      end
+
+      it "de-dots non-string keys inside nested hashes when de_dot_nested is true" do
+        input = {"a.b" => {1 => "int", :"c.d" => 2}}
+        records = filter_records(%[de_dot_nested true], [input])
+        expect(records).to eq [{"a_b" => {1 => "int", :c_d => 2}}]
+      end
+
+      it "rewrites hashes in arrays nested in arrays when de_dot_nested is true" do
+        input = {"a.b" => [[{"c.d" => 1}, ["e.f", [{"g.h" => 2}]]], {"i.j" => [[]]}]}
+        records = filter_records(%[de_dot_nested true], [input])
+        expect(records).to eq [{"a_b" => [[{"c_d" => 1}, ["e.f", [{"g_h" => 2}]]], {"i_j" => [[]]}]}]
+      end
+
+      it "leaves arrays nested in arrays untouched when de_dot_nested is false" do
+        input = {"a.b" => [[{"c.d" => 1}]]}
+        records = filter_records(%[], [input])
+        expect(records).to eq [{"a_b" => [[{"c.d" => 1}]]}]
       end
 
     end
