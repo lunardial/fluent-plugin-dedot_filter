@@ -8,7 +8,15 @@ class TestDedotFilter
     CONFIG = %[]
 
     def create_driver(conf=CONFIG)
-      Fluent::Test::Driver::Filter.new(Fluent::Plugin::DedotFilter)
+      Fluent::Test::Driver::Filter.new(Fluent::Plugin::DedotFilter).configure(conf)
+    end
+
+    def filter_records(conf, records)
+      driver = create_driver(conf)
+      driver.run(default_tag: 'test') do
+        records.each { |record| driver.feed(record) }
+      end
+      driver.filtered_records
     end
 
     def create_filter
@@ -20,12 +28,90 @@ class TestDedotFilter
     end
 
     before :each do
-      @text = "{'key'=>'value'}"
       @filter = create_filter
-      @test_driver = create_driver
     end
 
+    context "#filter" do
 
+      it "de-dots keys when de_dot is true (default)" do
+        records = filter_records(%[], [{"key.dot" => "value"}])
+        expect(records).to eq [{"key_dot" => "value"}]
+      end
+
+      it "uses de_dot_separator" do
+        records = filter_records(%[de_dot_separator -], [{"key.dot" => "value"}])
+        expect(records).to eq [{"key-dot" => "value"}]
+      end
+
+      it "passes records through untouched when de_dot is false" do
+        input = [{"key.dot" => "value"}, {"a.b" => {"c.d" => 1}}]
+        records = filter_records(%[de_dot false], input)
+        expect(records).to eq input
+      end
+
+      it "allows a separator containing '.' when de_dot is false" do
+        expect { create_driver(%[de_dot false\nde_dot_separator .]) }.not_to raise_error
+      end
+
+      it "rejects a separator containing '.' when de_dot is true" do
+        expect { create_driver(%[de_dot_separator .]) }.to raise_error(Fluent::ConfigError)
+      end
+
+      it "uses the documented defaults" do
+        filter = create_driver.instance
+        # The plugin's de_dot(record) method shadows the de_dot config
+        # reader, so read the configured value directly.
+        expect(filter.instance_variable_get(:@de_dot)).to eq true
+        expect(filter.de_dot_separator).to eq "_"
+        expect(filter.de_dot_nested).to eq false
+      end
+
+      it "supports a multi-character separator" do
+        records = filter_records(%[de_dot_separator __], [{"a.b.c" => 1}])
+        expect(records).to eq [{"a__b__c" => 1}]
+      end
+
+      it "leaves values containing dots untouched" do
+        records = filter_records(%[], [{"host.name" => "web.example.com"}])
+        expect(records).to eq [{"host_name" => "web.example.com"}]
+      end
+
+      it "only rewrites top-level keys when de_dot_nested is false" do
+        input = {"a.b" => {"c.d" => 1}, "e.f" => [{"g.h" => 2}]}
+        records = filter_records(%[], [input])
+        expect(records).to eq [{"a_b" => {"c.d" => 1}, "e_f" => [{"g.h" => 2}]}]
+      end
+
+      it "rewrites nested hash and array keys when de_dot_nested is true" do
+        input = {"a.b" => {"c.d" => {"e.f" => 1}}, "g.h" => [{"i.j" => 2}, "k.l", 3]}
+        records = filter_records(%[de_dot_nested true], [input])
+        expect(records).to eq [{"a_b" => {"c_d" => {"e_f" => 1}}, "g_h" => [{"i_j" => 2}, "k.l", 3]}]
+      end
+
+      it "processes every record in a stream" do
+        input = [{"a.b" => 1}, {"c.d" => 2}, {"no_dot" => 3}]
+        records = filter_records(%[], input)
+        expect(records).to eq [{"a_b" => 1}, {"c_d" => 2}, {"no_dot" => 3}]
+      end
+
+      it "does not mutate the incoming record" do
+        input = {"a.b" => {"c.d" => 1}}
+        filter_records(%[de_dot_nested true], [input])
+        expect(input).to eq({"a.b" => {"c.d" => 1}})
+      end
+
+      it "routes records that fail to process to the error stream" do
+        # Integer keys cannot be de-dotted (no #gsub), which raises inside the filter.
+        driver = create_driver
+        driver.run(default_tag: 'test') do
+          driver.feed({1 => "value"})
+          driver.feed({"a.b" => "ok"})
+        end
+        expect(driver.filtered_records).to eq [{"a_b" => "ok"}]
+        expect(driver.error_events.size).to eq 1
+      end
+
+    end
 
     context "#de_dot" do
 
