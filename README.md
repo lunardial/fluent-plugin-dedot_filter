@@ -122,7 +122,7 @@ COVERAGE=1 bundle exec rake spec
 Without the Dev Container, any Docker host works:
 
 ```bash
-docker run --rm -v "$PWD":/app -w /app ruby:3.3 \
+docker run --rm -v "$PWD":/app -w /app ruby:3.4 \
   bash -c "bundle install && bundle exec rake spec"
 ```
 
