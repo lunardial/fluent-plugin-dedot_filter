@@ -73,9 +73,11 @@ if it has one).
 |--------------------|--------|---------|-------------|
 | `de_dot`           | bool   | `true`  | Enables de-dotting. When `false`, records are passed through unchanged. |
 | `de_dot_separator` | string | `_`     | Replacement for each `.` in a key. Cannot be or contain `.`. |
-| `de_dot_nested`    | bool   | `false` | Also rewrite keys inside nested hashes, including hashes inside arrays. |
+| `de_dot_nested`    | bool   | `false` | Also rewrite keys inside nested hashes, including hashes inside (nested) arrays. |
 
-Only keys are rewritten; values are never modified.
+Only keys are rewritten; values are never modified. String and Symbol keys are
+de-dotted (Symbol keys stay Symbols); other keys, such as Integers, are kept as
+they are.
 
 > **Note:** versions up to 1.0.0 dropped every record when `de_dot false` was
 > set ([#6](https://github.com/lunardial/fluent-plugin-dedot_filter/issues/6)).
