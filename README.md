@@ -1,9 +1,7 @@
 # fluent-plugin-dedot_filter
 
 [![Gem Version](https://badge.fury.io/rb/fluent-plugin-dedot_filter.svg)](https://badge.fury.io/rb/fluent-plugin-dedot_filter)
-[![Build Status](https://travis-ci.org/lunardial/fluent-plugin-dedot_filter.svg?branch=master)](https://travis-ci.org/lunardial/fluent-plugin-dedot_filter)
-[![Maintainability](https://api.codeclimate.com/v1/badges/25c4074425b1bf7a650a/maintainability)](https://codeclimate.com/github/lunardial/fluent-plugin-dedot_filter/maintainability)
-[![Coverage Status](https://coveralls.io/repos/github/lunardial/fluent-plugin-dedot_filter/badge.svg)](https://coveralls.io/github/lunardial/fluent-plugin-dedot_filter)
+[![Test](https://github.com/lunardial/fluent-plugin-dedot_filter/actions/workflows/test.yml/badge.svg)](https://github.com/lunardial/fluent-plugin-dedot_filter/actions/workflows/test.yml)
 [![downloads](https://img.shields.io/gem/dt/fluent-plugin-dedot_filter.svg)](https://rubygems.org/gems/fluent-plugin-dedot_filter)
 [![MIT License](http://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE)
 
@@ -18,21 +16,36 @@ Fluentd Filter plugin to de-dot field name for elasticsearch.
 
 ## Installation
 
-Add this line to your application's Gemfile:
-
 ```bash
-# for fluentd v0.12
-fluent-gem install fluent-plugin-dedot_filter -v "< 1.0.0"
-
-# for fluentd v0.14 or higher
+# for fluentd v1 / fluent-package (formerly td-agent)
 fluent-gem install fluent-plugin-dedot_filter
 
-# for td-agent2
-td-agent-gem install fluent-plugin-dedot_filter -v "< 1.0.0"
-
-# for td-agent3
-td-agent-gem install fluent-plugin-dedot_filter
+# for fluentd v0.12 / td-agent2 (legacy)
+fluent-gem install fluent-plugin-dedot_filter -v "< 1.0.0"
 ```
+
+Or add it to your Gemfile:
+
+```ruby
+gem "fluent-plugin-dedot_filter"
+```
+
+### Docker / Kubernetes (Helm)
+
+Official Fluentd container images and Helm charts do not include this plugin.
+If you see `Unknown filter plugin 'dedot'`, the gem is not installed in the
+image. Build an image that installs it, for example:
+
+```dockerfile
+# use the Fluentd image tag you already run
+FROM fluent/fluentd:v1.17-debian-1
+USER root
+RUN fluent-gem install fluent-plugin-dedot_filter
+USER fluent
+```
+
+and point your chart at that image (or use the chart's plugin-install option,
+if it has one).
 
 ## Usage
 
