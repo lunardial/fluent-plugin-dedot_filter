@@ -8,7 +8,15 @@ class TestDedotFilter
     CONFIG = %[]
 
     def create_driver(conf=CONFIG)
-      Fluent::Test::Driver::Filter.new(Fluent::Plugin::DedotFilter)
+      Fluent::Test::Driver::Filter.new(Fluent::Plugin::DedotFilter).configure(conf)
+    end
+
+    def filter_records(conf, records)
+      driver = create_driver(conf)
+      driver.run(default_tag: 'test') do
+        records.each { |record| driver.feed(record) }
+      end
+      driver.filtered_records
     end
 
     def create_filter
@@ -26,6 +34,34 @@ class TestDedotFilter
     end
 
 
+
+    context "#filter" do
+
+      it "de-dots keys when de_dot is true (default)" do
+        records = filter_records(%[], [{"key.dot" => "value"}])
+        expect(records).to eq [{"key_dot" => "value"}]
+      end
+
+      it "uses de_dot_separator" do
+        records = filter_records(%[de_dot_separator -], [{"key.dot" => "value"}])
+        expect(records).to eq [{"key-dot" => "value"}]
+      end
+
+      it "passes records through untouched when de_dot is false" do
+        input = [{"key.dot" => "value"}, {"a.b" => {"c.d" => 1}}]
+        records = filter_records(%[de_dot false], input)
+        expect(records).to eq input
+      end
+
+      it "allows a separator containing '.' when de_dot is false" do
+        expect { create_driver(%[de_dot false\nde_dot_separator .]) }.not_to raise_error
+      end
+
+      it "rejects a separator containing '.' when de_dot is true" do
+        expect { create_driver(%[de_dot_separator .]) }.to raise_error(Fluent::ConfigError)
+      end
+
+    end
 
     context "#de_dot" do
 

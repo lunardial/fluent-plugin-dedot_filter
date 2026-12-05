@@ -27,10 +27,15 @@ module Fluent::Plugin
     end
 
     def filter(tag, time, record)
+      # Returning nil from a filter drops the record, so pass it through
+      # untouched when de-dotting is disabled.
+      return record unless @de_dot
+
       begin
-        de_dot(record) if @de_dot
+        de_dot(record)
       rescue => e
         router.emit_error_event(tag, time, record, e)
+        nil
       end
     end
 
