@@ -15,6 +15,7 @@ Gem::Specification.new do |spec|
   spec.metadata      = {
     "source_code_uri" => "https://github.com/lunardial/fluent-plugin-dedot_filter",
     "bug_tracker_uri" => "https://github.com/lunardial/fluent-plugin-dedot_filter/issues",
+    "rubygems_mfa_required" => "true",
   }
 
   spec.files         = `git ls-files`.split($/)
