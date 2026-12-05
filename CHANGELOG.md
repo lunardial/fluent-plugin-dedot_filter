@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.1.0 - 2026-12-05
+
+### Fixed
+
+- Records with Symbol or Integer keys are no longer routed to the error
+  stream. Symbol keys are de-dotted and stay Symbols; other non-string keys
+  are kept as they are (#12).
+- With `de_dot_nested true`, keys of hashes inside arrays nested in arrays are
+  now rewritten (#12).
+
+### Changed
+
+- Gem summary and description now describe the plugin and mention
+  OpenSearch (#12).
+- Releases are published from GitHub Actions via RubyGems Trusted
+  Publishing (#10).
+
 ## 1.0.1 - 2026-12-05
 
 ### Fixed
