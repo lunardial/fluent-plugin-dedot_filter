@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Keep the actions used by the CI and release workflows up to date,
+  # including the commit SHAs pinned in release.yml.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
