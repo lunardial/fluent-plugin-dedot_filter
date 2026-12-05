@@ -6,7 +6,7 @@ Gem::Specification.new do |spec|
   spec.name          = "fluent-plugin-dedot_filter"
   spec.version       = File.read("VERSION").strip
   spec.authors       = ["Tomoyuki Sugimura"]
-  spec.email         = ["tomoyuki.sugimura@gmail.com"]
+  spec.email         = ["12116691+lunardial@users.noreply.github.com"]
 
   spec.summary       = %q{de-dot field name for elasticsearch}
   spec.description   = %q{de-dot field name for elasticsearch}
