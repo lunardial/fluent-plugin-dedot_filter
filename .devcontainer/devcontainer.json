@@ -1,0 +1,10 @@
+{
+  "name": "fluent-plugin-dedot_filter",
+  "image": "mcr.microsoft.com/devcontainers/ruby:3.4",
+  "postCreateCommand": "bundle install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["Shopify.ruby-lsp"]
+    }
+  }
+}

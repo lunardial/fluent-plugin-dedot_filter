@@ -6,24 +6,29 @@ Gem::Specification.new do |spec|
   spec.name          = "fluent-plugin-dedot_filter"
   spec.version       = File.read("VERSION").strip
   spec.authors       = ["Tomoyuki Sugimura"]
-  spec.email         = ["tomoyuki.sugimura@gmail.com"]
+  spec.email         = ["12116691+lunardial@users.noreply.github.com"]
 
   spec.summary       = %q{de-dot field name for elasticsearch}
   spec.description   = %q{de-dot field name for elasticsearch}
   spec.homepage      = "https://github.com/lunardial/fluent-plugin-dedot_filter"
   spec.license       = "MIT"
+  spec.metadata      = {
+    "source_code_uri" => "https://github.com/lunardial/fluent-plugin-dedot_filter",
+    "bug_tracker_uri" => "https://github.com/lunardial/fluent-plugin-dedot_filter/issues",
+    "rubygems_mfa_required" => "true",
+  }
 
   spec.files         = `git ls-files`.split($/)
   spec.executables   = spec.files.grep(%r{^bin/}) { |f| File.basename(f) }
   spec.test_files    = spec.files.grep(%r{^(test|spec|features)/})
   spec.require_paths = ["lib"]
 
-  spec.required_ruby_version = "~> 2.1"
+  spec.required_ruby_version = ">= 2.7"
 
   spec.add_runtime_dependency "fluentd", ">= 0.14.0", "< 2"
 
-  spec.add_development_dependency "bundler", "~> 1.11"
-  spec.add_development_dependency "rake", "~> 10.0"
-  spec.add_development_dependency "rspec"
-  spec.add_development_dependency "test-unit"
+  spec.add_development_dependency "bundler"
+  spec.add_development_dependency "rake", ">= 13.0"
+  spec.add_development_dependency "rspec", "~> 3.0"
+  spec.add_development_dependency "test-unit", "~> 3.0"
 end
