@@ -5,14 +5,22 @@
 [![downloads](https://img.shields.io/gem/dt/fluent-plugin-dedot_filter.svg)](https://rubygems.org/gems/fluent-plugin-dedot_filter)
 [![MIT License](http://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE)
 
-Fluentd Filter plugin to de-dot field name for elasticsearch.
+A [Fluentd](https://www.fluentd.org/) filter plugin that replaces dots (`.`) in
+record keys with another character (`_` by default).
+
+Elasticsearch (2.x and later) and OpenSearch treat a dot in a field name as an
+object path, so a key such as `kubernetes.labels.app.kubernetes.io/name` can
+cause mapping conflicts or rejected documents. This filter rewrites such keys
+before they reach the output plugin.
 
 ## Requirements
 
-| fluent-plugin-dedot_filter  | fluentd |
-|-----------------------------|---------|
-| >= 1.0.0 | >= v0.14.0 |
-|  < 1.0.0 | >= v0.12.0 |
+| fluent-plugin-dedot_filter | fluentd    | Ruby    |
+|----------------------------|------------|---------|
+| >= 1.0.0                   | >= v0.14.0 | >= 2.7  |
+| < 1.0.0                    | v0.12.x    | -       |
+
+The 1.x series is tested against Fluentd v1 on Ruby 3.1 - 3.4.
 
 ## Installation
 
@@ -50,7 +58,7 @@ if it has one).
 ## Usage
 
 ```xml
-<filter access.apache>
+<filter kubernetes.**>
   @type             dedot
   de_dot            true
   de_dot_separator  _
@@ -58,14 +66,52 @@ if it has one).
 </filter>
 ```
 
-## parameters
+## Parameters
 
-* `de_dot` (default: true)
-* `de_dot_separator` (default: '_')
-* `de_dot_nested` (default: false)
+| Name               | Type   | Default | Description |
+|--------------------|--------|---------|-------------|
+| `de_dot`           | bool   | `true`  | Enables de-dotting. When `false`, records are passed through unchanged. |
+| `de_dot_separator` | string | `_`     | Replacement for each `.` in a key. Cannot be or contain `.`. |
+| `de_dot_nested`    | bool   | `false` | Also rewrite keys inside nested hashes, including hashes inside arrays. |
 
-`de_dot_separator` cannot be or contain '.'.
-`de_dot_nested` will cause the plugin to recurse through nested structures (hashes and arrays), and remove dots in those key-names too.
+Only keys are rewritten; values are never modified.
+
+> **Note:** versions up to 1.0.0 dropped every record when `de_dot false` was
+> set ([#6](https://github.com/lunardial/fluent-plugin-dedot_filter/issues/6)).
+> Upgrade if you rely on that setting.
+
+## Example
+
+Input record:
+
+```json
+{"app.name": "web", "kubernetes": {"labels": {"app.kubernetes.io/name": "web"}}, "msg": "a.b.c"}
+```
+
+With the default settings (`de_dot_nested false`), only top-level keys change:
+
+```json
+{"app_name": "web", "kubernetes": {"labels": {"app.kubernetes.io/name": "web"}}, "msg": "a.b.c"}
+```
+
+With `de_dot_nested true`, nested keys change as well:
+
+```json
+{"app_name": "web", "kubernetes": {"labels": {"app_kubernetes_io/name": "web"}}, "msg": "a.b.c"}
+```
+
+If two keys collide after rewriting (for example `a.b` and `a_b`), the one
+that appears later in the record wins.
+
+## Development
+
+```bash
+bundle install
+bundle exec rake spec
+```
+
+Bug reports and pull requests are welcome on
+[GitHub](https://github.com/lunardial/fluent-plugin-dedot_filter).
 
 ## License
 
