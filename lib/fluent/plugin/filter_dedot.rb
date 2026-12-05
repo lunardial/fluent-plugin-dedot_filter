@@ -43,21 +43,37 @@ module Fluent::Plugin
       newrecord = {}
 
       record.each do |key, value|
-        newkey = key.gsub(/\./, @de_dot_separator)
-
-        # Recurse hashes and arrays:
-        if @de_dot_nested
-          if value.is_a? Hash
-            value = de_dot value
-          elsif value.is_a? Array
-            value = value.map { |v| v.is_a?(Hash) ? de_dot(v) : v }
-          end
-        end
-
-        newrecord[newkey] = value
+        newrecord[de_dot_key(key)] = @de_dot_nested ? de_dot_value(value) : value
       end
 
       newrecord
+    end
+
+    private
+
+    # Only String and Symbol keys can contain dots; other keys (for example
+    # Integer keys produced by some parsers) are kept as they are.
+    def de_dot_key(key)
+      case key
+      when String
+        key.gsub(/\./, @de_dot_separator)
+      when Symbol
+        key.to_s.gsub(/\./, @de_dot_separator).to_sym
+      else
+        key
+      end
+    end
+
+    # Recurse into hashes and arrays, including arrays nested in arrays.
+    def de_dot_value(value)
+      case value
+      when Hash
+        de_dot(value)
+      when Array
+        value.map { |v| de_dot_value(v) }
+      else
+        value
+      end
     end
 
   end

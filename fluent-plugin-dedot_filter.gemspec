@@ -8,8 +8,8 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Tomoyuki Sugimura"]
   spec.email         = ["12116691+lunardial@users.noreply.github.com"]
 
-  spec.summary       = %q{de-dot field name for elasticsearch}
-  spec.description   = %q{de-dot field name for elasticsearch}
+  spec.summary       = %q{Fluentd filter plugin that replaces dots in record keys}
+  spec.description   = %q{A Fluentd filter plugin that replaces dots (.) in record keys with another character, so that Elasticsearch and OpenSearch do not treat them as object paths.}
   spec.homepage      = "https://github.com/lunardial/fluent-plugin-dedot_filter"
   spec.license       = "MIT"
   spec.metadata      = {
