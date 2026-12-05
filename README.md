@@ -105,13 +105,28 @@ that appears later in the record wins.
 
 ## Development
 
+The easiest way to get a working environment is the included
+[Dev Container](https://containers.dev/): open the repository in VS Code with
+the Dev Containers extension (or in GitHub Codespaces) and choose
+"Reopen in Container". Dependencies are installed automatically.
+
+Then run:
+
 ```bash
-bundle install
 bundle exec rake spec
 
 # with a local coverage report (coverage/index.html)
 COVERAGE=1 bundle exec rake spec
 ```
+
+Without the Dev Container, any Docker host works:
+
+```bash
+docker run --rm -v "$PWD":/app -w /app ruby:3.3 \
+  bash -c "bundle install && bundle exec rake spec"
+```
+
+Or, with Ruby installed locally, run `bundle install` first.
 
 Bug reports and pull requests are welcome on
 [GitHub](https://github.com/lunardial/fluent-plugin-dedot_filter).
